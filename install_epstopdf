@@ -12,8 +12,8 @@ DOWNLOAD_URL="https://mirrors.ctan.org/support/$ZIP_FILE"
 INSTALL_PATH="/usr/local/bin/epstopdf"
 
 # Install dependencies
-sudo apt update || true
-sudo apt install -y wget unzip  # ghostscript may also be needed. If so, install it using ./install_ghostscript
+sudo apt-get update || true
+sudo apt-get install -y wget unzip  # ghostscript may also be needed. If so, install it using ./install_ghostscript
 
 # Download and extract the epstopdf package
 wget "$DOWNLOAD_URL" -O "$TMP_DIR/$ZIP_FILE"
