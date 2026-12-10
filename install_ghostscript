@@ -4,14 +4,14 @@
 if [[ "$GITHUB_ACTIONS" != "true" || "$RUNNER_ENVIRONMENT" != "github-hosted" || "$RUNNER_OS" != "Linux" ]]; then
     echo ""
     echo "Warning: This script is intended to run only in GitHub-hosted Linux runners. Skip execution." >&2
-    echo "It uses snap to install the latest version of ghostscript. If this is desirable, download the snap package and install it manually." >&2
+    echo "It uses snap to install the latest version of ghostscript. If this is undesirable, download the snap package and install it manually." >&2
     echo ""
     exit 0
 fi
 
-# Default version. This is the latest version as of 20220926. This should not matter if the "Find
+# Default version. This is the latest version as of 20261209. This should not matter if the "Find
 # out the latest version" part works properly.
-VER_DFT=10.0.0
+VER_DFT=10.08.1
 
 # The installation may fail due to network issues, so we retry until it works. We retry for at most
 # $RETRY_MAX times with a delay of $RETRY_DELAY_SECONDS seconds between attempts.

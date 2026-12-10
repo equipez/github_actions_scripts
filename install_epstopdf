@@ -1,10 +1,27 @@
 #!/usr/bin/env bash
 # Usage: bash install_epstopdf
+set -e
 
+# A temporary directory is created to download the epstopdf package from CTAN.
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf -- "$TMP_DIR"' EXIT
+# Name of the zip file to be downloaded
+ZIP_FILE="epstopdf.zip"
+# URL for the epstopdf package from CTAN
+DOWNLOAD_URL="https://mirrors.ctan.org/support/$ZIP_FILE"
+INSTALL_PATH="/usr/local/bin/epstopdf"
+
+# Install dependencies
 sudo apt update || true
-sudo apt install -y wget
-URL="https://tug.org/svn/texlive/trunk/Build/extra/epstopdf/epstopdf.pl?view=co"
-sudo wget "$URL" -O /usr/bin/epstopdf
-sudo chmod +x /usr/bin/epstopdf
-which epstopdf
-epstopdf --version
+sudo apt install -y wget unzip  # ghostscript may also be needed. If so, install it using ./install_ghostscript
+
+# Download and extract the epstopdf package
+wget "$DOWNLOAD_URL" -O "$TMP_DIR/$ZIP_FILE"
+unzip "$TMP_DIR/$ZIP_FILE" -d "$TMP_DIR"
+
+# Install the epstopdf script to the specified installation path
+sudo install -m 0755 "$TMP_DIR/epstopdf/epstopdf.pl" "$INSTALL_PATH"
+
+# Verify the installation
+"$INSTALL_PATH" --version
+printf 'Installed at %s\n' "$INSTALL_PATH"
