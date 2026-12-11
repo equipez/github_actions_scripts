@@ -25,7 +25,7 @@ sudo apt-get update || true
 sudo apt-get install -y wget unzip  # ghostscript may also be needed. If so, install it using ./install_ghostscript
 
 # Download and extract the epstopdf package
-wget --timeout=60 --tries=5 --no-check-certificate "$DOWNLOAD_URL" -O "$TMP_DIR/$ZIP_FILE"
+wget --tries=5 --no-check-certificate "$DOWNLOAD_URL" -O "$TMP_DIR/$ZIP_FILE"
 unzip "$TMP_DIR/$ZIP_FILE" -d "$TMP_DIR"
 
 # Install the epstopdf script to the specified installation path
