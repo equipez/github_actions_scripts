@@ -10,15 +10,16 @@ set -uo pipefail
 # Download URL for AOCC 5.1.0. Updated on 20260214. See
 # https://www.amd.com/fr/developer/aocc.html
 # https://github.com/fortran-lang/setup-fortran/issues/188
-DOWNLOAD_URL="http://download.amd.com/developer/eula/aocc/aocc-5-2/aocc-compiler-5.2.0_1_amd64.deb"
-SHA256SUM="10e8287be61d0181caf6bf00603a15b143ec79a5010f3fb7642036cc08763cb3"
+AOCC_DEB="aocc-compiler-6.0.0_1_amd64.deb"
+DOWNLOAD_URL="https://download.amd.com/developer/eula/aocc/aocc-6-0/${AOCC_DEB}"
+SHA256SUM="917c0228eb662ccd6ddb023e4b59a70578769804c853d9bb24e20aefed503e5e"
 
 # Default directory where AOCC is installed. Modify if needed.
 AOCC_DIR="/opt/AMD"
 echo -e "\n---------------------------------------------------------------------------------------------------"
 echo -e "N.B.: We suppose that the default installation directory for AOCC is\n\n\t${AOCC_DIR}\n"
-echo -e "After installation, please verify that AOCC is installed there by checking for the flang binary:\n"
-echo -e "\tls ${AOCC_DIR}/aocc-compiler-VERSION/bin/flang\n"
+echo -e "After installation, please verify that AOCC is installed there by checking for the aof binary:\n"
+echo -e "\tls ${AOCC_DIR}/aocc-compiler-VERSION/bin/aof\n"
 echo -e "If it is not found there, please modify the AOCC_DIR variable in the script and re-run it."
 echo -e "---------------------------------------------------------------------------------------------------\n"
 
@@ -52,7 +53,7 @@ trap cleanup EXIT
 echo "--> Created temporary directory: ${TMP_DIR}"
 cd "${TMP_DIR}" || exit 1
 echo "--> Changed to ${TMP_DIR}"
-FILENAME="${TMP_DIR}/aocc.deb"
+FILENAME="${TMP_DIR}/${AOCC_DEB}"
 
 # Create a custom curl wrapper to enforce HTTP/1.1 and IPv4, with retries and timeouts.
 # Useful in CI environments with occasional network issues.
@@ -89,8 +90,8 @@ while true; do
             echo "Warning: AOCC directory not found after the installation, which probably failed." >&2
             # continue to retry...
         else
-            AFLANG=$(find -L "${ADIR}" -type f -name flang -exec test -x {} \; -print 2>/dev/null | sort | tail -n 1)
-            [[ -n "$AFLANG" && -x "$AFLANG" ]] && break || echo "Warning: AOCC flang not found or not executable after the installation, which probably failed." >&2
+            AOF=$(find -L "${ADIR}" -type f -name aof -exec test -x {} \; -print 2>/dev/null | sort | tail -n 1)
+            [[ -n "$AOF" && -x "$AOF" ]] && break || echo "Warning: aof not found or not executable after the installation, which probably failed." >&2
         fi
     fi
 
@@ -109,21 +110,19 @@ done
 
 # Final messages
 echo "--> AOCC installation completed."
-echo -e "\nThe AOCC flang version is:\n"
-$AFLANG --version
-echo -e "\nThe path to AOCC flang is:\n"
-echo "$AFLANG"
+echo -e "\nThe aof version is:\n"
+$AOF --version
+echo -e "\nThe path to aof is:\n"
+echo "$AOF"
 echo -e "\nTo use AOCC, you may need to add to your PATH:"
-echo -e "\n\texport PATH=\$PATH:$(dirname "$AFLANG")\n"
+echo -e "\n\texport PATH=\$PATH:$(dirname "$AOF")\n"
 echo "Maybe also set LD_LIBRARY_PATH:"
-echo -e "\n\texport LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:$(dirname "$(dirname "$AFLANG")")/lib\n"
+echo -e "\n\texport LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:$(dirname "$(dirname "$AOF")")/lib\n"
 echo -e "Add these lines to your ~/.bashrc or ~/.profile for persistence.\n"
 
 # Set environment variable for subsequent steps if running in GitHub Actions
 if [[ -n "${GITHUB_ENV:-}" ]]; then
     echo "PATH=$PATH:$ADIR/bin" >> "$GITHUB_ENV"
-    # The following line makes AOCC Flang available as 'aoccflang' in the subsequent steps.
-    sudo ln -s "$ADIR"/bin/flang "$ADIR"/bin/aoccflang
 fi
 
 # Cleanup is handled by trap on EXIT
