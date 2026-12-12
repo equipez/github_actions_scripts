@@ -30,14 +30,15 @@ drop_deb_dependency()
 AOCC_DEB="aocc-compiler-6.0.0_1_amd64.deb"
 DOWNLOAD_URL="https://download.amd.com/developer/eula/aocc/aocc-6-0/${AOCC_DEB}"
 SHA256SUM="917c0228eb662ccd6ddb023e4b59a70578769804c853d9bb24e20aefed503e5e"
+AOCC_VERSION=$(echo "$AOCC_DEB" | grep -oP '(?<=aocc-compiler-)[0-9]+(?=\.)')
 
 # Default directory where AOCC is installed. Modify if needed.
-AOCC_DIR="/opt/AMD"
+AMD_DIR="/opt/AMD"
 echo -e "\n---------------------------------------------------------------------------------------------------"
-echo -e "N.B.: We suppose that the default installation directory for AOCC is\n\n\t${AOCC_DIR}\n"
+echo -e "N.B.: We suppose that the default installation directory for AOCC is\n\n\t${AMD_DIR}\n"
 echo -e "After installation, please verify that AOCC is installed there by checking for the aof binary:\n"
-echo -e "\tls ${AOCC_DIR}/aocc-compiler-VERSION/bin/aof\n"
-echo -e "If it is not found there, please modify the AOCC_DIR variable in the script and re-run it."
+echo -e "\tls ${AMD_DIR}/aocc-compiler-VERSION/bin/aof\n"
+echo -e "If it is not found there, please modify the AMD_DIR variable in the script and re-run it."
 echo -e "---------------------------------------------------------------------------------------------------\n"
 
 # The installation may fail due to network issues, so we retry until it works. We retry for at most
@@ -99,21 +100,23 @@ while true; do
     else
         # Install the package (apt resolves dependencies; dpkg alone does not)
         echo "--> Installing the package..."
-        # The AOCC .deb declares a dependency on libxml2 (libxml2.so.2), but no
+        # The AOCC 6.0 .deb declares a dependency on libxml2 (libxml2.so.2), but no
         # AOCC binary links against it. Ubuntu 26.04 and newer ship only
         # libxml2-16, so drop the dependency there to let apt install the package.
-        if ! apt-cache policy libxml2 2>/dev/null | grep -q 'Candidate: [0-9]'; then
-            drop_deb_dependency "$AOCC_DEB" libxml2
+        if [[ $AOCC_VERSION -le "6" ]]; then
+            if ! apt-cache policy libxml2 2>/dev/null | grep -q 'Candidate: [0-9]'; then
+                drop_deb_dependency "$AOCC_DEB" libxml2
+            fi
         fi
         sudo apt-get install -y "${FILENAME}"
 
         # Verify installation
-        ADIR="$(find "${AOCC_DIR}" -maxdepth 1 -name "aocc-compiler*" -type d -print | sort -V | tail -n 1)"
-        if [[ -z "$ADIR" ]]; then
+        AOCC_DIR="$(find "${AMD_DIR}" -maxdepth 1 -name "aocc-compiler*" -type d -print | sort -V | tail -n 1)"
+        if [[ -z "$AOCC_DIR" ]]; then
             echo "Warning: AOCC directory not found after the installation, which probably failed." >&2
             # continue to retry...
         else
-            AOF=$(find -L "${ADIR}" -type f -name aof -exec test -x {} \; -print 2>/dev/null | sort | tail -n 1)
+            AOF=$(find -L "${AOCC_DIR}" -type f -name aof -exec test -x {} \; -print 2>/dev/null | sort | tail -n 1)
             [[ -n "$AOF" && -x "$AOF" ]] && break || echo "Warning: aof not found or not executable after the installation, which probably failed." >&2
         fi
     fi
@@ -145,7 +148,7 @@ echo -e "Add these lines to your ~/.bashrc or ~/.profile for persistence.\n"
 
 # Set environment variable for subsequent steps if running in GitHub Actions
 if [[ -n "${GITHUB_ENV:-}" ]]; then
-    echo "PATH=$PATH:$ADIR/bin" >> "$GITHUB_ENV"
+    echo "PATH=$PATH:$AOCC_DIR/bin" >> "$GITHUB_ENV"
 fi
 
 # Cleanup is handled by trap on EXIT
