@@ -2,6 +2,9 @@
 # Install Arm Toolchain for Linux (ATfL)
 # Usage: ./install_atfl
 
+# In case this stops working, see
+# https://support.arm.com/documentation/110477/231/Installation
+
 set -euo pipefail
 
 # Update package lists and install prerequisites
