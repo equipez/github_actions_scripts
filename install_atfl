@@ -19,7 +19,7 @@ PKG_URL="https://developer.arm.com/packages/arm-toolchains/ubuntu/pool/${PKG_DEB
 PKG_FILE=$(mktemp --tmpdir arm-toolchains-repository.XXXXXX.deb)
 echo "Downloading Arm Toolchains repository package from: ${PKG_URL}"
 curl --fail --location --retry 3 "$PKG_URL" --output "${PKG_FILE}"
-sudo apt-get install -y "./${PKG_FILE}"
+sudo apt-get install -y "${PKG_FILE}"
 
 # Update package lists and install the toolchain
 sudo apt-get update && sudo apt-get install -y arm-toolchain-for-linux
