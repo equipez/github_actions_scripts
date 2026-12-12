@@ -6,16 +6,20 @@ set -euo pipefail
 
 # Update package lists and install prerequisites
 sudo apt-get update || true  # Ignore errors from apt update
-sudo apt-get install -y curl gpg environment-modules ca-certificates
+sudo apt-get install -y curl gpg environment-modules
 
-# Add Arm repository and install arm-toolchain-for-linux
-VERSION_YEAR=$( (lsb_release -rs 2>/dev/null || (. /etc/os-release && echo "$VERSION_ID")) | cut -d. -f1 )  # e.g., "24" for Ubuntu 24.04
-VERSION_CODE=$( (lsb_release -sc 2>/dev/null || (. /etc/os-release && echo "$VERSION_CODENAME")) )  # e.g., "noble" for Ubuntu 24.04
+# Detect Ubuntu version
+VERSION_YEAR=$( (lsb_release -rs 2>/dev/null || (. /etc/os-release && echo "$VERSION_ID")) | cut -d. -f1 )  # e.g., "26" for Ubuntu 26.04
+VERSION_CODE=$( (lsb_release -sc 2>/dev/null || (. /etc/os-release && echo "$VERSION_CODENAME")) )  # e.g., "resolute" for Ubuntu 26.04
 echo "Detected Ubuntu version: ${VERSION_YEAR} (${VERSION_CODE})"
-curl "https://developer.arm.com/packages/arm-toolchains:ubuntu-${VERSION_YEAR}/${VERSION_CODE}/Release.key" \
-    | sudo gpg --dearmor -o /usr/share/keyrings/obs-oss-arm-com.gpg
-echo "deb [signed-by=/usr/share/keyrings/obs-oss-arm-com.gpg] https://developer.arm.com/packages/arm-toolchains:ubuntu-${VERSION_YEAR}/${VERSION_CODE}/ ./" \
-    | sudo tee /etc/apt/sources.list.d/obs-oss-arm-com.list
+
+# Download and install the Arm Toolchains repository package
+PKG_DEB="arm-toolchains-repository_2-2~${VERSION_CODE}_all.deb"
+PKG_URL="https://developer.arm.com/packages/arm-toolchains/ubuntu/pool/${PKG_DEB}"
+PKG_FILE=$(mktemp --tmpdir arm-toolchains-repository.XXXXXX.deb)
+echo "Downloading Arm Toolchains repository package from: ${PKG_URL}"
+curl --fail --location --retry 3 "$PKG_URL" --output "${PKG_FILE}"
+sudo apt-get install -y "./${PKG_FILE}"
 
 # Update package lists and install the toolchain
 sudo apt-get update && sudo apt-get install -y arm-toolchain-for-linux
