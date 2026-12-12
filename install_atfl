@@ -6,7 +6,7 @@ set -euo pipefail
 
 # Update package lists and install prerequisites
 sudo apt-get update || true  # Ignore errors from apt update
-sudo apt-get install -y curl gpg environment-modules
+sudo apt-get install -y curl gpg environment-modules ca-certificates
 
 # Add Arm repository and install arm-toolchain-for-linux
 VERSION_YEAR=$( (lsb_release -rs 2>/dev/null || (. /etc/os-release && echo "$VERSION_ID")) | cut -d. -f1 )  # e.g., "24" for Ubuntu 24.04
