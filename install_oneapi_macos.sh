@@ -7,7 +7,7 @@
 #
 # Zaikun Zhang (www.zhangzk.net), January 9, 2023
 
-# URL for the offline installer of Intel OneAPI Fortran compiler. 
+# URL for the offline installer of Intel OneAPI Fortran compiler.
 # Default version: 2023.2.0 (updated on 20231015)
 # Intel does not support macOS anymore since version 2024.
 URL="https://registrationcenter-download.intel.com/akdlm/IRC_NAS/2fbce033-15f4-4e13-8d14-f5a2016541ce/m_fortran-compiler-classic_p_2023.2.0.49001_offline.dmg"
@@ -17,7 +17,7 @@ COMPONENTS=intel.oneapi.mac.ifort-compiler
 
 # Download the installer. curl is included by default in macOS.
 cd "$TMPDIR" || exit 42
-curl --output webimage.dmg --url "$URL" --retry 5 --retry-delay 5
+curl --output webimage.dmg --url "$URL" --retry 60 --retry-delay 10
 hdiutil attach webimage.dmg
 
 # Install the compiler.
