@@ -36,7 +36,10 @@ MIRRORS=(
     https://ctan.ceremade.dauphine.fr    # Paris, France
     https://ctan.tetaneutral.net         # Toulouse, France
     https://tex.org.uk                   # Portsmouth, England
-    https://mirrors.sjtug.sjtu.edu.cn/ctan  # Shanghai, mainland China
+    https://mirrors.tuna.tsinghua.edu.cn/CTAN/  # Beijing
+    https://mirrors.sjtug.sjtu.edu.cn/ctan  # Shanghai
+    https://mirrors.ustc.edu.cn/CTAN/    # Hefei
+    https://mirror-hk.koddos.net/CTAN/   # Hong Kong
 )
 
 download_epstopdf() {
