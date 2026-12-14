@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # This script installs miscellaneous libraries for GitHub Actions on ***hosted runners***.
 #
-# Usage: bash mist_setup
+# Usage: bash misc_lib
 
 # Exit if the script is not executed during a GitHub Actions workflow on a GitHub-hosted runner.
 # For GITHUB_ACTIONS and RUNNER_ENVIRONMENT variables, see:
@@ -35,7 +35,7 @@ elif [[ "$RUNNER_OS" == "macOS" ]] ; then
     cmake --version
     ninja --version
     # gdb cannot be installed by brew on macOS 14 with Apple Silicon chips as of 20240219
-    (brew install gdb &> /dev/null && gbd --version) || echo "!!! WARNING: gdb cannot be installed !!!"
+    (brew install gdb &> /dev/null && gdb --version) || echo "!!! WARNING: gdb cannot be installed !!!"
 elif [[ "$RUNNER_OS" == "Windows" ]] ; then
     choco upgrade chocolatey -y --no-progress || true
     choco install wget make cmake ninja -y --no-progress  # gdb cannot be installed by choco
