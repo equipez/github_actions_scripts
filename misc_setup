@@ -8,7 +8,12 @@
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 
 bash "$SCRIPT_DIR"/misc_env
-bash "$SCRIPT_DIR"/misc_lib
+
+# Install miscellaneous libraries for GitHub Actions, skipping the installation if the first
+# arguments is "-skiplib".
+if [[ "$1" != "-skiplib" ]]; then
+    bash "$SCRIPT_DIR"/misc_lib
+fi
 
 # Clean up disk space by removing unnecessary directories on GitHub-hosted Linux runners.
 if [[ "$RUNNER_OS" == "Linux" ]]; then
