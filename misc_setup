@@ -11,7 +11,9 @@ bash "$SCRIPT_DIR"/misc_env
 
 # Install miscellaneous libraries for GitHub Actions, skipping the installation if the first
 # arguments is "-skiplib".
-if [[ "$1" != "-skiplib" ]]; then
+if [[ "$1" == "-skiplib" ]]; then
+    printf "\nWarning: Skipping installation of miscellaneous libraries.\n"  >&2
+else
     bash "$SCRIPT_DIR"/misc_lib
 fi
 
