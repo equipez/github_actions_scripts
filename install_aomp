@@ -3,7 +3,8 @@
 # Usage: bash install_aomp [RETRY_MAX] [RETRY_DELAY_SECONDS]
 #
 # N.B.: Check https://github.com/ROCm/aomp/blob/aomp-dev/docs/MANYLINUX.md before running this
-# script. Make sure that it is still the recommended installation method.
+# script. Make sure that it is still the recommended installation method. Pay attention to
+# URL_PATTERN below, by which the script decides the URL for downloading the installation file.
 
 set -uo pipefail
 
